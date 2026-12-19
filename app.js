@@ -2659,11 +2659,16 @@
     const updatesBlock = renderUpdates(s.id);
 
     const assignees = getAssignees(s);
+    // Show an explicit assignment note if the owner typed one in the Reassign modal.
+    // Otherwise fall back to the solution text (the submitter's stated plan). If
+    // both are empty, drop the body entirely — the problem text is already right
+    // above, so "No instructions yet" would just be noise.
     const assignNoteText = (s.assignmentNote && s.assignmentNote.trim())
       ? s.assignmentNote
       : (localizedSolution && localizedSolution.trim() ? localizedSolution : "");
+    const assignedBodyHtml = assignNoteText ? `<div class="section-body">${esc(assignNoteText)}</div>` : "";
     const assignedSection = effectiveStatus === "assigned" && assignees.length > 0
-      ? `<div class="entry-section assigned"><span class="entry-section-label">Assigned to ${esc(formatAssignees(assignees))}</span><div class="section-body">${assignNoteText ? esc(assignNoteText) : esc(t("noInstructions"))}</div><div class="meta">Assigned${s.assignedBy ? " by " + esc(s.assignedBy) : ""}${s.assignedAt ? " · " + formatDate(s.assignedAt) : ""}</div></div>`
+      ? `<div class="entry-section assigned"><span class="entry-section-label">Assigned to ${esc(formatAssignees(assignees))}</span>${assignedBodyHtml}<div class="meta">Assigned${s.assignedBy ? " by " + esc(s.assignedBy) : ""}${s.assignedAt ? " · " + formatDate(s.assignedAt) : ""}</div></div>`
       : "";
 
     const improvedLabelBase = isImpact ? "Completed" : "Fix";
